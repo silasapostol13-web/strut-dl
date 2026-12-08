@@ -3,13 +3,13 @@
 The redirect page that gets Instagram and TikTok users to the App Store — and the
 experiment that found the one way to do it.
 
-**Live:** used as the link in bio for [Strut](https://apps.apple.com/us/app/strut-walk-more-scroll-less/id6761438303).
+**Live:** used as the link in bio for [Strut](https://apps.apple.com/us/app/id6761438303).
 
 ## The problem
 
 Social apps open links in an in-app WebView, not Safari. Inside that WebView an
-`apps.apple.com` link is a dead end: Apple 302-redirects it to the `itms-appss://`
-scheme, the WebView has no handler for a scheme it doesn't own, and the user gets a
+`apps.apple.com` link is a dead end: on iPhone, Apple answers it with a 301 redirect to the
+`itms-appss://` scheme (double s), the WebView has no handler for a scheme it doesn't own, and the user gets a
 blank page. No error, no fallback — the tap just does nothing.
 
 Every install coming from a bio link was being silently dropped.
@@ -21,7 +21,12 @@ be triggered by script, a redirect, or an automatic navigation — iOS requires 
 be user-initiated. That is the whole mechanism, and it's what this page is built around:
 
 - **Safari, Chrome, desktop** — redirected straight to the App Store. The page never renders.
-- **Instagram, TikTok, Snapchat, Facebook on iOS** — one tap on an `itms-apps://` anchor.
+- **Instagram on iOS**: Instagram blocks every Apple scheme (`itms-apps://`, `itms-appss://`, `itms://`,
+  `x-safari-https://`), so the main button is a tap on `googlechromes://`, which opens the App Store
+  link in Chrome. The same tap then tries Firefox, Edge, Brave and DuckDuckGo for people without
+  Chrome. If none of those open, a second button opens Safari through `x-web-search://` with the
+  app's name, and the page shows how to use the app's ••• menu. TikTok, Facebook and Snapchat get the
+  same page with their own menu wording; I only tested inside Instagram.
 - **Android** — an "iPhone only" notice.
 
 > ⚠️ Do **not** add an `x-safari-https://` escape. It has been dead in Instagram since
@@ -41,9 +46,11 @@ time. Each round is preserved here rather than deleted, so the reasoning is audi
 | [`t5/`](t5/) | When Safari opens, does it navigate to the URL or run a search? |
 | [`t6/`](t6/) | Did Safari actually arrive, or did it only appear to? |
 
-Four schemes were tested across the rounds — `x-web-search://`, `itms-apps://`,
-`https://`, and `x-safari-https://` — because "it opened something" is not the same as
-"it arrived at the App Store," and rounds 5 and 6 exist specifically to tell those apart.
+Rounds 1 to 3 tried every scheme I could find (App Store, Safari, Chrome, Mail, Phone, Messages)
+on iOS 26.5.2 in Instagram 441, Aug 5-6. Only Chrome (`googlechromes://`), Mail (`mailto:`) and Safari search
+(`x-web-search://`) got out; every App Store scheme was blocked.
+Rounds 5 and 6 exist because "it opened something" is not the same as "it arrived at the App
+Store".
 
 ## Layout
 
